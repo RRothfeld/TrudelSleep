@@ -16,11 +16,9 @@ Eine minimalistische, augenschonende Android-App zum Tracken von Babyschlaf – 
 
 ## APK installieren
 
-Die direkt installierbare Android-APK liegt im Repository unter:
+Die direkt installierbaren, mit dem festen Release-Keystore signierten Android-APKs liegen versioniert im Ordner [`apk/`](apk/) (aktuell z. B. [`apk/TrudelSleep-v1.0.2.apk`](apk/TrudelSleep-v1.0.2.apk)).
 
-- [`apk/TrudelSleep.apk`](apk/TrudelSleep.apk)
-
-Zur Installation auf einem Android-Gerät (Android 8.0 / API 26 oder neuer) die APK herunterladen, öffnen und ggf. die Installation aus dieser Quelle einmalig erlauben.
+Zur Installation auf einem Android-Gerät (Android 8.0 / API 26 oder neuer) die gewünschte APK herunterladen, öffnen und ggf. die Installation aus dieser Quelle einmalig erlauben. Ab Version `1.0.2` werden alle Releases mit demselben Release-Schlüssel (hinterlegt in den GitHub-Repository-Secrets) signiert, sodass künftige Updates direkt ohne Deinstallation eingespielt werden können.
 
 ## Selbst bauen
 

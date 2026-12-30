@@ -28,29 +28,53 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Read app version
+        id: version
+        run: |
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          echo "name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "Detected versionName: ${VERSION_NAME}"
+
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.TRUDELSLEEP_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "${{ runner.temp }}/trudelsleep-release.jks"
+          fi
+
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
 
-      - name: Build installable APK
+      - name: Build signed release APK
+        env:
+          TRUDELSLEEP_KEYSTORE_PATH: ${{ runner.temp }}/trudelsleep-release.jks
+          TRUDELSLEEP_KEYSTORE_PASSWORD: ${{ secrets.TRUDELSLEEP_KEYSTORE_PASSWORD }}
+          TRUDELSLEEP_KEY_ALIAS: ${{ secrets.TRUDELSLEEP_KEY_ALIAS }}
+          TRUDELSLEEP_KEY_PASSWORD: ${{ secrets.TRUDELSLEEP_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --stacktrace
 
-      - name: Stage APK into apk/TrudelSleep.apk
+      - name: Stage versioned APK into apk/
         run: |
           mkdir -p apk
-          cp app/build/outputs/apk/release/app-release.apk apk/TrudelSleep.apk
+          cp app/build/outputs/apk/release/app-release.apk "apk/TrudelSleep-v${{ steps.version.outputs.name }}.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TrudelSleep-APK
-          path: apk/TrudelSleep.apk
+          name: TrudelSleep-v${{ steps.version.outputs.name }}-APK
+          path: apk/TrudelSleep-v${{ steps.version.outputs.name }}.apk
 
-      - name: Commit built APK to repository
+      - name: Commit versioned APK to repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f apk/TrudelSleep.apk
+          git add -f "apk/TrudelSleep-v${{ steps.version.outputs.name }}.apk"
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update built TrudelSleep.apk [skip ci]"
+            git commit -m "chore: add signed TrudelSleep-v${{ steps.version.outputs.name }}.apk [skip ci]"
             git push
           fi
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "${{ runner.temp }}/trudelsleep-release.jks"
