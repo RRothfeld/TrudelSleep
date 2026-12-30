@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TrudelSleep</string>
+    <string name="default_child_name">Trudel</string>
+    <string name="widget_name">TrudelSleep – Schlafen/Wach</string>
+    <string name="widget_description">Schnelles Umschalten zwischen Schlafen und Wach für ein ausgewähltes Kind</string>
+    <string name="widget_config_title">Kind für Widget wählen</string>
+
+    <!-- Navigation -->
+    <string name="tab_today">Heute</string>
+    <string name="tab_seven_days">7 Tage</string>
+    <string name="tab_settings">Optionen</string>
+
+    <!-- Common -->
+    <string name="save">Speichern</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="delete">Löschen</string>
+    <string name="remove">Entfernen</string>
+    <string name="edit">Bearbeiten</string>
+    <string name="rename">Umbenennen</string>
+    <string name="new_item">Neu</string>
+    <string name="off">Aus</string>
+    <string name="ready">Bereit</string>
+
+    <!-- Today Screen -->
+    <string name="status_sleeping">%1$s schläft</string>
+    <string name="status_awake">%1$s ist wach</string>
+    <string name="fell_asleep_at">Eingeschlafen um %1$s Uhr</string>
+    <string name="woke_up_at">Aufgewacht um %1$s Uhr</string>
+    <string name="no_sleep_yet">Noch kein Schlaf aufgezeichnet</string>
+    <string name="action_woke_up_now">Jetzt aufgewacht</string>
+    <string name="action_fell_asleep_now">Jetzt eingeschlafen</string>
+    <string name="adjust_sleep_start_hint">Einschlafzeit anpassen (mehrfach tippbar):</string>
+    <string name="adjust_wake_time_hint">Letzte Aufwachzeit anpassen (mehrfach tippbar):</string>
+    <string name="adjust_minus_15">-15 Min</string>
+    <string name="adjust_minus_5">-5 Min</string>
+    <string name="adjust_plus_5">+5 Min</string>
+    <string name="manual_entry_button">Schlaf manuell per Datum/Uhrzeit eintragen</string>
+
+    <!-- Prediction -->
+    <string name="prediction_title">Schätzung (letzte 7 Tage)</string>
+    <string name="prediction_lead_chip">-%1$d Min</string>
+    <string name="prediction_insufficient_title">Sammle noch Daten für eine verlässliche Schätzung…</string>
+    <string name="prediction_insufficient_body">Erfasst in den letzten 7 Tagen: %1$d Schläfchen an %2$d Tag(en). Ab 3 Einträgen über mindestens 2 Tage wird eine Prognose berechnet.</string>
+    <string name="prediction_wake_expected">Voraussichtlich wach gegen %1$s Uhr</string>
+    <string name="prediction_then_next_nap">Danach nächstes Schläfchen ca. %1$s Uhr (ca. %2$s)</string>
+    <string name="prediction_then_next_night">Danach Nachtschlaf ca. %1$s Uhr (ca. %2$s)</string>
+    <string name="prediction_next_nap">Nächstes Schläfchen ca. %1$s Uhr</string>
+    <string name="prediction_next_night">Nachtschlaf ca. %1$s Uhr</string>
+    <string name="prediction_duration_and_reminder">Erwartete Dauer: ca. %1$s · %2$s</string>
+    <string name="reminder_status_off">Erinnerung aus</string>
+    <string name="reminder_status_bedtime_off">Bettgehzeit-Erinnerung aus</string>
+    <string name="reminder_status_at">Erinnerung um %1$s Uhr</string>
+
+    <!-- Overview Screen -->
+    <string name="overview_title">Letzte 7 Tage</string>
+    <string name="metric_avg_sleep_day">Ø Schlaf / Tag</string>
+    <string name="metric_avg_naps">Ø Tagschläfchen</string>
+    <string name="metric_naps_each">%1$s · je %2$s</string>
+    <string name="timeline_title">Schlafmuster (0–24 Uhr)</string>
+    <string name="legend_night">Nacht</string>
+    <string name="legend_day">Tag</string>
+    <string name="timeline_sum">Sum</string>
+    <string name="timeline_today_short">Heute</string>
+    <string name="day_today">Heute</string>
+    <string name="day_yesterday">Gestern</string>
+    <string name="entries_last_7_days">Einträge der letzten 7 Tage</string>
+    <string name="entries_empty">Noch keine Schlafeinträge in den letzten 7 Tagen.</string>
+    <string name="session_ongoing">läuft</string>
+    <string name="sleep_kind_night">Nachtschlaf</string>
+    <string name="sleep_kind_nap">Tagschläfchen</string>
+
+    <!-- Session Dialog -->
+    <string name="dialog_add_sleep_title">Schlaf manuell eintragen</string>
+    <string name="dialog_edit_sleep_title">Schlafeintrag bearbeiten</string>
+    <string name="label_fell_asleep">Eingeschlafen</string>
+    <string name="label_still_sleeping">Schläft noch (laufend)</string>
+    <string name="label_woke_up">Aufgewacht</string>
+    <string name="error_end_before_start">Aufwachzeit muss nach der Einschlafzeit liegen.</string>
+    <string name="calculated_duration">Berechnete Dauer: %1$s</string>
+    <string name="delete_entry">Eintrag löschen</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Optionen</string>
+    <string name="section_children">Kinder</string>
+    <string name="add_child">Kind hinzufügen</string>
+    <string name="child_active">Aktiv ausgewählt</string>
+    <string name="rename_child">Kind umbenennen</string>
+    <string name="child_name_label">Name des Kindes</string>
+    <string name="delete_child_title">%1$s entfernen?</string>
+    <string name="delete_child_message">Alle gespeicherten Schlafeinträge für %1$s werden ebenfalls entfernt.</string>
+    <string name="section_reminder">Schlaf-Erinnerung</string>
+    <string name="reminder_subtitle">Vor geschätztem nächsten Schläfchen benachrichtigen</string>
+    <string name="bedtime_reminder_title">Abendliche Bettgehzeit</string>
+    <string name="bedtime_reminder_subtitle">Auch vor dem Nachtschlaf erinnern</string>
+    <string name="lead_time_label">Vorlaufzeit (Standard: 30 Min):</string>
+    <string name="section_csv">Schlaftagebuch (CSV)</string>
+    <string name="csv_export">Exportieren</string>
+    <string name="csv_import">Importieren</string>
+    <string name="csv_hint">Exportiert alle Kinder und die komplette Historie als UTF-8-CSV. Beim Import werden Einträge ohne Duplikate zusammengeführt.</string>
+    <string name="section_appearance">Darstellung</string>
+    <string name="theme_system">System</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="theme_light">Hell</string>
+    <string name="section_language">Sprache</string>
+    <string name="language_system">System</string>
+    <string name="language_en">English</string>
+    <string name="language_de">Deutsch</string>
+    <string name="language_fr">Français</string>
+
+    <!-- Widget -->
+    <string name="widget_state_sleeping">Schläft</string>
+    <string name="widget_state_awake">Wach</string>
+    <string name="widget_config_subtitle">Wähle aus, für welches Kind dieses Home-Screen-Widget den Schlafen/Wach-Status umschalten soll.</string>
+    <string name="widget_config_or_add">Oder neues Kind anlegen</string>
+    <string name="widget_config_name_label">Name</string>
+    <string name="widget_config_add_and_select">Anlegen &amp; für Widget wählen</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Schlaf-Erinnerungen</string>
+    <string name="notification_channel_desc">Erinnert vor dem voraussichtlichen nächsten Schläfchen.</string>
+    <string name="notification_title_nap">%1$s wird bald müde</string>
+    <string name="notification_title_night">Bettgehzeit für %1$s</string>
+    <string name="notification_body_nap">Geschätztes Schläfchen gegen %1$s Uhr (ca. %2$s).</string>
+    <string name="notification_body_night">Geschätzter Nachtschlaf gegen %1$s Uhr (ca. %2$s).</string>
+
+    <!-- Duration Long Format -->
+    <string name="duration_hours_minutes_long">%1$d Std. %2$d Min.</string>
+    <string name="duration_hours_long">%1$d Std.</string>
+    <string name="duration_minutes_long">%1$d Min.</string>
+
+    <!-- Status Messages -->
+    <string name="msg_time_cannot_shift">Zeitpunkt konnte nicht weiter verschoben werden.</string>
+    <string name="msg_session_updated">Schlafeintrag aktualisiert.</string>
+    <string name="msg_session_saved">Schlafeintrag gespeichert.</string>
+    <string name="msg_session_deleted">Schlafeintrag gelöscht.</string>
+    <string name="msg_child_added">%1$s hinzugefügt.</string>
+    <string name="msg_child_renamed">Name aktualisiert.</string>
+    <string name="msg_child_removed">%1$s entfernt.</string>
+    <string name="msg_notification_denied">Benachrichtigungsberechtigung wurde nicht erteilt.</string>
+    <string name="msg_csv_exported">Schlaftagebuch als CSV exportiert.</string>
+    <string name="msg_csv_export_failed">CSV-Export fehlgeschlagen.</string>
+    <string name="msg_csv_read_failed">CSV-Datei konnte nicht gelesen werden.</string>
+    <string name="msg_csv_imported_base">%1$d Einträge importiert</string>
+    <string name="msg_csv_skipped_duplicates">, %1$d Duplikate übersprungen</string>
+    <string name="msg_csv_created_children">, %1$d Kinder angelegt</string>
+    <string name="msg_csv_invalid_rows">, %1$d ungültige Zeilen ignoriert</string>
+</resources>

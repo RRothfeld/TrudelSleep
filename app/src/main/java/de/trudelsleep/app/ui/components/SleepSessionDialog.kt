@@ -2,6 +2,7 @@ package de.trudelsleep.app.ui.components
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,8 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import de.trudelsleep.app.R
 import de.trudelsleep.app.data.db.SleepSessionEntity
 import de.trudelsleep.app.ui.TimeFormatting
 import java.time.Instant
@@ -102,7 +105,7 @@ fun SleepSessionDialog(
             },
             zdt.hour,
             zdt.minute,
-            true
+            DateFormat.is24HourFormat(context)
         ).show()
     }
 
@@ -110,7 +113,10 @@ fun SleepSessionDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = if (initialSession == null) "Schlaf manuell eintragen" else "Schlafeintrag bearbeiten",
+                text = stringResource(
+                    if (initialSession == null) R.string.dialog_add_sleep_title
+                    else R.string.dialog_edit_sleep_title
+                ),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
@@ -118,7 +124,7 @@ fun SleepSessionDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 DateTimePickerSection(
-                    label = "Eingeschlafen",
+                    label = stringResource(R.string.label_fell_asleep),
                     epochMs = startMs,
                     onPickDate = { openDatePicker(startMs) { startMs = it } },
                     onPickTime = { openTimePicker(startMs) { startMs = it } }
@@ -130,7 +136,7 @@ fun SleepSessionDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Schläft noch (laufend)",
+                        text = stringResource(R.string.label_still_sleeping),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Switch(
@@ -146,7 +152,7 @@ fun SleepSessionDialog(
 
                 if (!isOngoing) {
                     DateTimePickerSection(
-                        label = "Aufgewacht",
+                        label = stringResource(R.string.label_woke_up),
                         epochMs = endMs,
                         onPickDate = { openDatePicker(endMs) { endMs = it } },
                         onPickTime = { openTimePicker(endMs) { endMs = it } }
@@ -155,13 +161,16 @@ fun SleepSessionDialog(
 
                 if (!isValid) {
                     Text(
-                        text = "Aufwachzeit muss nach der Einschlafzeit liegen.",
+                        text = stringResource(R.string.error_end_before_start),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
                 } else {
                     Text(
-                        text = "Berechnete Dauer: ${TimeFormatting.formatDurationLong(durationMinutes)}",
+                        text = stringResource(
+                            R.string.calculated_duration,
+                            TimeFormatting.formatDurationLong(durationMinutes, context)
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -180,7 +189,7 @@ fun SleepSessionDialog(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Eintrag löschen",
+                            text = stringResource(R.string.delete_entry),
                             color = MaterialTheme.colorScheme.error
                         )
                     }
@@ -192,12 +201,12 @@ fun SleepSessionDialog(
                 enabled = isValid,
                 onClick = { onSave(startMs, if (isOngoing) null else endMs) }
             ) {
-                Text("Speichern")
+                Text(stringResource(R.string.save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Abbrechen")
+                Text(stringResource(R.string.cancel))
             }
         }
     )
@@ -210,6 +219,7 @@ private fun DateTimePickerSection(
     onPickDate: () -> Unit,
     onPickTime: () -> Unit
 ) {
+    val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             text = label,
@@ -224,7 +234,7 @@ private fun DateTimePickerSection(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier
-                    .weight(1.2f)
+                    .weight(1.25f)
                     .clickable(onClick = onPickDate)
             ) {
                 Row(
@@ -263,7 +273,7 @@ private fun DateTimePickerSection(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = TimeFormatting.formatClock(epochMs),
+                        text = TimeFormatting.formatClock(epochMs, context),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium
                     )

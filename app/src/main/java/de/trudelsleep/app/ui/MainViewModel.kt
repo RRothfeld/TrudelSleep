@@ -1,13 +1,18 @@
 package de.trudelsleep.app.ui
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import de.trudelsleep.app.R
 import de.trudelsleep.app.data.db.ChildEntity
 import de.trudelsleep.app.data.db.SleepSessionEntity
+import de.trudelsleep.app.data.prefs.AppLanguage
 import de.trudelsleep.app.data.prefs.AppSettings
+import de.trudelsleep.app.data.prefs.LocaleHelper
 import de.trudelsleep.app.data.prefs.ThemeMode
 import de.trudelsleep.app.data.repository.SleepRepository
+import de.trudelsleep.app.domain.csv.CsvImportSummary
 import de.trudelsleep.app.domain.model.SevenDaySummary
 import de.trudelsleep.app.domain.model.SleepPrediction
 import de.trudelsleep.app.domain.prediction.SleepPredictor
@@ -24,6 +29,11 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+sealed interface UiMessage {
+    data class Resource(@StringRes val resId: Int, val arg: String? = null) : UiMessage
+    data class CsvImported(val summary: CsvImportSummary) : UiMessage
+}
+
 data class MainUiState(
     val isLoading: Boolean = true,
     val children: List<ChildEntity> = emptyList(),
@@ -36,7 +46,7 @@ data class MainUiState(
     val sevenDaySummary: SevenDaySummary = SevenDaySummary(emptyList(), 0, 0.0, 0),
     val settings: AppSettings = AppSettings(),
     val nowEpochMs: Long = System.currentTimeMillis(),
-    val statusMessage: String? = null
+    val statusMessage: UiMessage? = null
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -44,7 +54,7 @@ class MainViewModel(
     private val repository: SleepRepository
 ) : ViewModel() {
 
-    private val statusMessage = MutableStateFlow<String?>(null)
+    private val statusMessage = MutableStateFlow<UiMessage?>(null)
 
     private val tickerFlow = flow {
         while (true) {
@@ -78,6 +88,7 @@ class MainViewModel(
         val recentSessions = sessions.filter { s ->
             (s.endEpochMs ?: nowMs) >= sevenDaysAgoMs
         }
+        val locale = LocaleHelper.resolveLocale(settings.appLanguage)
 
         MainUiState(
             isLoading = false,
@@ -88,7 +99,11 @@ class MainViewModel(
             ongoingSession = ongoing,
             latestCompletedSession = latestCompleted,
             prediction = SleepPredictor.predict(sessions, nowMs),
-            sevenDaySummary = SevenDayTimelineBuilder.build(sessions, nowMs),
+            sevenDaySummary = SevenDayTimelineBuilder.build(
+                sessions = sessions,
+                nowEpochMs = nowMs,
+                locale = locale
+            ),
             settings = settings,
             nowEpochMs = nowMs,
             statusMessage = message
@@ -124,7 +139,7 @@ class MainViewModel(
         viewModelScope.launch {
             val changed = repository.adjustLastTimestamp(child.id, deltaMinutes)
             if (!changed) {
-                statusMessage.value = "Zeitpunkt konnte nicht weiter verschoben werden."
+                statusMessage.value = UiMessage.Resource(R.string.msg_time_cannot_shift)
             }
         }
     }
@@ -133,18 +148,16 @@ class MainViewModel(
         val child = uiState.value.activeChild ?: return
         viewModelScope.launch {
             repository.saveManualSession(child.id, startEpochMs, endEpochMs, existingSessionId)
-            statusMessage.value = if (existingSessionId != null) {
-                "Schlafeintrag aktualisiert."
-            } else {
-                "Schlafeintrag gespeichert."
-            }
+            statusMessage.value = UiMessage.Resource(
+                if (existingSessionId != null) R.string.msg_session_updated else R.string.msg_session_saved
+            )
         }
     }
 
     fun deleteSession(session: SleepSessionEntity) {
         viewModelScope.launch {
             repository.deleteSession(session)
-            statusMessage.value = "Schlafeintrag gelöscht."
+            statusMessage.value = UiMessage.Resource(R.string.msg_session_deleted)
         }
     }
 
@@ -153,7 +166,7 @@ class MainViewModel(
         if (trimmed.isEmpty()) return
         viewModelScope.launch {
             repository.addChild(trimmed)
-            statusMessage.value = "$trimmed hinzugefügt."
+            statusMessage.value = UiMessage.Resource(R.string.msg_child_added, trimmed)
         }
     }
 
@@ -162,14 +175,14 @@ class MainViewModel(
         if (trimmed.isEmpty()) return
         viewModelScope.launch {
             repository.renameChild(child, trimmed)
-            statusMessage.value = "Name aktualisiert."
+            statusMessage.value = UiMessage.Resource(R.string.msg_child_renamed)
         }
     }
 
     fun deleteChild(child: ChildEntity) {
         viewModelScope.launch {
             repository.deleteChild(child)
-            statusMessage.value = "${child.name} entfernt."
+            statusMessage.value = UiMessage.Resource(R.string.msg_child_removed, child.name)
         }
     }
 
@@ -197,29 +210,24 @@ class MainViewModel(
         }
     }
 
+    fun setAppLanguage(language: AppLanguage) {
+        viewModelScope.launch {
+            repository.setAppLanguage(language)
+            LocaleHelper.applyAppLanguage(language)
+        }
+    }
+
     suspend fun generateCsvExport(): String = repository.exportCsv()
 
     fun importCsv(csvContent: String) {
         viewModelScope.launch {
             val summary = repository.importCsvMerge(csvContent)
-            statusMessage.value = buildString {
-                append("${summary.importedSessions} Einträge importiert")
-                if (summary.skippedDuplicates > 0) {
-                    append(", ${summary.skippedDuplicates} Duplikate übersprungen")
-                }
-                if (summary.createdChildren > 0) {
-                    append(", ${summary.createdChildren} Kinder angelegt")
-                }
-                if (summary.invalidRows > 0) {
-                    append(", ${summary.invalidRows} ungültige Zeilen ignoriert")
-                }
-                append(".")
-            }
+            statusMessage.value = UiMessage.CsvImported(summary)
         }
     }
 
-    fun showMessage(msg: String) {
-        statusMessage.value = msg
+    fun showMessage(@StringRes resId: Int, arg: String? = null) {
+        statusMessage.value = UiMessage.Resource(resId, arg)
     }
 
     fun clearMessage() {

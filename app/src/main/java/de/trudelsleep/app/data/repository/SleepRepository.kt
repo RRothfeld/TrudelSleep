@@ -189,6 +189,11 @@ class SleepRepository(
         settingsRepository.setThemeMode(mode)
     }
 
+    suspend fun setAppLanguage(language: de.trudelsleep.app.data.prefs.AppLanguage) {
+        settingsRepository.setAppLanguage(language)
+        onWidgetsNeedRefresh()
+    }
+
     suspend fun exportCsv(zoneId: ZoneId = ZoneId.systemDefault()): String {
         val children = dao.getAllChildren()
         val sessions = dao.getAllSessions()

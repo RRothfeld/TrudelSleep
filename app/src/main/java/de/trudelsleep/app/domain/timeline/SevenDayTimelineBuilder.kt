@@ -7,7 +7,6 @@ import de.trudelsleep.app.domain.model.SleepKind
 import de.trudelsleep.app.domain.model.TimelineSegment
 import de.trudelsleep.app.domain.prediction.SleepPredictor
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.Locale
@@ -22,7 +21,9 @@ object SevenDayTimelineBuilder {
     fun build(
         sessions: List<SleepSessionEntity>,
         nowEpochMs: Long = System.currentTimeMillis(),
-        zoneId: ZoneId = ZoneId.systemDefault()
+        zoneId: ZoneId = ZoneId.systemDefault(),
+        locale: Locale = Locale.getDefault(),
+        todayLabel: String = defaultTodayLabel(locale)
     ): SevenDaySummary {
         val today = Instant.ofEpochMilli(nowEpochMs).atZone(zoneId).toLocalDate()
         val dates = (0L..6L).map { offset -> today.minusDays(offset) }
@@ -53,9 +54,9 @@ object SevenDayTimelineBuilder {
             }
 
             val label = if (idx == 0) {
-                "Heute"
+                todayLabel
             } else {
-                date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.GERMAN).replace(".", "")
+                date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).replace(".", "")
             }
 
             DayTimelineRow(
@@ -93,5 +94,11 @@ object SevenDayTimelineBuilder {
             averageNapsPerDay = avgNapsPerDay,
             averageNapDurationMinutes = avgNapDuration
         )
+    }
+
+    private fun defaultTodayLabel(locale: Locale): String = when (locale.language) {
+        "de" -> "Heute"
+        "fr" -> "Auj."
+        else -> "Today"
     }
 }

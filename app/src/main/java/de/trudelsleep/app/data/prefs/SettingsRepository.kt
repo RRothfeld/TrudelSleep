@@ -23,6 +23,7 @@ class SettingsRepository(private val context: Context) {
         val BEDTIME_REMINDER_ENABLED = booleanPreferencesKey("bedtime_reminder_enabled")
         val REMINDER_LEAD_MINUTES = intPreferencesKey("reminder_lead_minutes")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
     }
 
     private val widgetPrefs = context.getSharedPreferences("trudelsleep_widgets", Context.MODE_PRIVATE)
@@ -35,7 +36,10 @@ class SettingsRepository(private val context: Context) {
             reminderLeadMinutes = prefs[Keys.REMINDER_LEAD_MINUTES] ?: 30,
             themeMode = prefs[Keys.THEME_MODE]?.let { raw ->
                 runCatching { ThemeMode.valueOf(raw) }.getOrDefault(ThemeMode.SYSTEM)
-            } ?: ThemeMode.SYSTEM
+            } ?: ThemeMode.SYSTEM,
+            appLanguage = prefs[Keys.APP_LANGUAGE]?.let { raw ->
+                runCatching { AppLanguage.valueOf(raw) }.getOrDefault(AppLanguage.SYSTEM)
+            } ?: AppLanguage.SYSTEM
         )
     }
 
@@ -69,6 +73,12 @@ class SettingsRepository(private val context: Context) {
     suspend fun setThemeMode(mode: ThemeMode) {
         context.dataStore.edit { prefs ->
             prefs[Keys.THEME_MODE] = mode.name
+        }
+    }
+
+    suspend fun setAppLanguage(language: AppLanguage) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.APP_LANGUAGE] = language.name
         }
     }
 

@@ -33,10 +33,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import de.trudelsleep.app.R
 import de.trudelsleep.app.data.db.SleepSessionEntity
+import de.trudelsleep.app.data.prefs.LocaleHelper
 import de.trudelsleep.app.domain.model.DayTimelineRow
 import de.trudelsleep.app.domain.model.SleepKind
 import de.trudelsleep.app.domain.prediction.SleepPredictor
@@ -54,6 +58,7 @@ fun OverviewScreen(
 ) {
     val trudelColors = LocalTrudelColors.current
     val summary = state.sevenDaySummary
+    val locale = LocaleHelper.resolveLocale(state.settings.appLanguage)
 
     LazyColumn(
         modifier = modifier
@@ -69,7 +74,7 @@ fun OverviewScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Letzte 7 Tage",
+                    text = stringResource(R.string.overview_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -90,32 +95,34 @@ fun OverviewScreen(
             }
         }
 
-        // Summary Stats Row
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 MetricCard(
-                    label = "Ø Schlaf / Tag",
+                    label = stringResource(R.string.metric_avg_sleep_day),
                     value = TimeFormatting.formatDurationCompact(summary.averageDailySleepMinutes),
                     modifier = Modifier.weight(1f)
                 )
-                val napsFormatted = String.format(Locale.GERMAN, "%.1f", summary.averageNapsPerDay)
+                val napsFormatted = String.format(locale, "%.1f", summary.averageNapsPerDay)
                 val napValue = if (summary.averageNapDurationMinutes > 0) {
-                    "$napsFormatted · je ${TimeFormatting.formatDurationCompact(summary.averageNapDurationMinutes)}"
+                    stringResource(
+                        R.string.metric_naps_each,
+                        napsFormatted,
+                        TimeFormatting.formatDurationCompact(summary.averageNapDurationMinutes)
+                    )
                 } else {
-                    "$napsFormatted"
+                    napsFormatted
                 }
                 MetricCard(
-                    label = "Ø Tagschläfchen",
+                    label = stringResource(R.string.metric_avg_naps),
                     value = napValue,
                     modifier = Modifier.weight(1f)
                 )
             }
         }
 
-        // 7-Day 24h Timeline Visualization
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -135,7 +142,7 @@ fun OverviewScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Schlafmuster (0–24 Uhr)",
+                            text = stringResource(R.string.timeline_title),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -143,12 +150,11 @@ fun OverviewScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            LegendDot(color = trudelColors.nightBar, label = "Nacht")
-                            LegendDot(color = trudelColors.napBar, label = "Tag")
+                            LegendDot(color = trudelColors.nightBar, label = stringResource(R.string.legend_night))
+                            LegendDot(color = trudelColors.napBar, label = stringResource(R.string.legend_day))
                         }
                     }
 
-                    // Hour Axis
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -167,7 +173,7 @@ fun OverviewScreen(
                             }
                         }
                         Text(
-                            text = "Sum",
+                            text = stringResource(R.string.timeline_sum),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.End,
@@ -176,13 +182,12 @@ fun OverviewScreen(
                     }
 
                     summary.rows.forEach { row ->
-                        TimelineBarRow(row = row)
+                        TimelineBarRow(row = row, locale = locale)
                     }
                 }
             }
         }
 
-        // Section Header for Individual Entries
         item {
             Row(
                 modifier = Modifier
@@ -192,7 +197,7 @@ fun OverviewScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Einträge der letzten 7 Tage",
+                    text = stringResource(R.string.entries_last_7_days),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -211,7 +216,7 @@ fun OverviewScreen(
                         tint = trudelColors.sleepAccent
                     )
                     Text(
-                        text = "Neu",
+                        text = stringResource(R.string.new_item),
                         style = MaterialTheme.typography.labelLarge,
                         color = trudelColors.sleepAccent,
                         fontWeight = FontWeight.SemiBold
@@ -229,7 +234,7 @@ fun OverviewScreen(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Text(
-                        text = "Noch keine Schlafeinträge in den letzten 7 Tagen.",
+                        text = stringResource(R.string.entries_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(20.dp)
@@ -249,6 +254,7 @@ fun OverviewScreen(
                             SessionListItem(
                                 session = session,
                                 nowEpochMs = state.nowEpochMs,
+                                locale = locale,
                                 onClick = { onEditSession(session) }
                             )
                             if (index < state.lastSevenDaysSessions.lastIndex) {
@@ -320,7 +326,7 @@ private fun LegendDot(color: androidx.compose.ui.graphics.Color, label: String) 
 }
 
 @Composable
-private fun TimelineBarRow(row: DayTimelineRow) {
+private fun TimelineBarRow(row: DayTimelineRow, locale: Locale) {
     val trudelColors = LocalTrudelColors.current
     val trackColor = trudelColors.subtleSurface
 
@@ -359,7 +365,7 @@ private fun TimelineBarRow(row: DayTimelineRow) {
         }
 
         Text(
-            text = TimeFormatting.formatDecimalHours(row.totalMinutes),
+            text = TimeFormatting.formatDecimalHours(row.totalMinutes, locale),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.End,
@@ -372,18 +378,26 @@ private fun TimelineBarRow(row: DayTimelineRow) {
 private fun SessionListItem(
     session: SleepSessionEntity,
     nowEpochMs: Long,
+    locale: Locale,
     onClick: () -> Unit
 ) {
+    val context = LocalContext.current
     val trudelColors = LocalTrudelColors.current
-    val startClock = TimeFormatting.formatClock(session.startEpochMs)
-    val endClock = session.endEpochMs?.let { TimeFormatting.formatClock(it) } ?: "läuft"
+    val startClock = TimeFormatting.formatClock(session.startEpochMs, context, locale = locale)
+    val endClock = session.endEpochMs?.let {
+        TimeFormatting.formatClock(it, context, locale = locale)
+    } ?: stringResource(R.string.session_ongoing)
     val kind = SleepPredictor.classifySession(session.startEpochMs, session.endEpochMs)
-    val kindText = if (kind == SleepKind.NIGHT) "Nachtschlaf" else "Tagschläfchen"
+    val kindText = stringResource(
+        if (kind == SleepKind.NIGHT) R.string.sleep_kind_night else R.string.sleep_kind_nap
+    )
 
     val dayText = if (session.endEpochMs != null && !TimeFormatting.isSameDate(session.startEpochMs, session.endEpochMs)) {
-        "${TimeFormatting.formatRelativeDay(session.startEpochMs, nowEpochMs)} → ${TimeFormatting.formatRelativeDay(session.endEpochMs, nowEpochMs)}"
+        val startDay = TimeFormatting.formatRelativeDay(session.startEpochMs, context, nowEpochMs, locale = locale)
+        val endDay = TimeFormatting.formatRelativeDay(session.endEpochMs, context, nowEpochMs, locale = locale)
+        "$startDay → $endDay"
     } else {
-        TimeFormatting.formatRelativeDay(session.startEpochMs, nowEpochMs)
+        TimeFormatting.formatRelativeDay(session.startEpochMs, context, nowEpochMs, locale = locale)
     }
 
     val durationMinutes = session.durationMinutes(nowEpochMs).toInt()
@@ -421,7 +435,7 @@ private fun SessionListItem(
             )
             Icon(
                 imageVector = Icons.Rounded.Edit,
-                contentDescription = "Bearbeiten",
+                contentDescription = stringResource(R.string.edit),
                 modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )

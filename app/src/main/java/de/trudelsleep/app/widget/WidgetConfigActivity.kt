@@ -4,9 +4,9 @@ import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -39,9 +40,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.trudelsleep.app.R
 import de.trudelsleep.app.TrudelSleepApp
 import de.trudelsleep.app.data.db.ChildEntity
 import de.trudelsleep.app.data.prefs.AppSettings
@@ -49,7 +52,7 @@ import de.trudelsleep.app.ui.theme.LocalTrudelColors
 import de.trudelsleep.app.ui.theme.TrudelSleepTheme
 import kotlinx.coroutines.launch
 
-class WidgetConfigActivity : ComponentActivity() {
+class WidgetConfigActivity : AppCompatActivity() {
 
     private var appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
 
@@ -135,12 +138,12 @@ private fun WidgetConfigScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Kind für Widget wählen",
+                text = stringResource(R.string.widget_config_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "Wähle aus, für welches Kind dieses Home-Screen-Widget den Schlafen/Wach-Status umschalten soll.",
+                text = stringResource(R.string.widget_config_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -192,7 +195,7 @@ private fun WidgetConfigScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Oder neues Kind anlegen",
+                        text = stringResource(R.string.widget_config_or_add),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -200,7 +203,7 @@ private fun WidgetConfigScreen(
                         value = newChildName,
                         onValueChange = { newChildName = it },
                         singleLine = true,
-                        label = { Text("Name") },
+                        label = { Text(stringResource(R.string.widget_config_name_label)) },
                         modifier = Modifier.fillMaxWidth()
                     )
                     Button(
@@ -209,7 +212,8 @@ private fun WidgetConfigScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(" Anlegen & für Widget wählen")
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.widget_config_add_and_select))
                     }
                 }
             }
