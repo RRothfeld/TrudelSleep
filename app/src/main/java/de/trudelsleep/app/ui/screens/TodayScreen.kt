@@ -37,11 +37,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.trudelsleep.app.R
 import de.trudelsleep.app.domain.model.SleepKind
 import de.trudelsleep.app.domain.model.SleepPrediction
 import de.trudelsleep.app.ui.MainUiState
@@ -57,6 +60,7 @@ fun TodayScreen(
     onOpenManualEntry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val trudelColors = LocalTrudelColors.current
     val activeChild = state.activeChild
     val ongoing = state.ongoingSession
@@ -70,14 +74,13 @@ fun TodayScreen(
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Top Header + Child Switcher
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "TrudelSleep",
+                text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -118,7 +121,6 @@ fun TodayScreen(
             }
         }
 
-        // Hero Status & Action Card
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
@@ -132,7 +134,6 @@ fun TodayScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Status Pill
                 Surface(
                     shape = CircleShape,
                     color = if (isSleeping) trudelColors.sleepSoft else trudelColors.awakeSoft
@@ -150,9 +151,9 @@ fun TodayScreen(
                         )
                         Text(
                             text = when {
-                                activeChild == null -> "Bereit"
-                                isSleeping -> "${activeChild.name} schläft"
-                                else -> "${activeChild.name} ist wach"
+                                activeChild == null -> stringResource(R.string.ready)
+                                isSleeping -> stringResource(R.string.status_sleeping, activeChild.name)
+                                else -> stringResource(R.string.status_awake, activeChild.name)
                             },
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
@@ -161,7 +162,6 @@ fun TodayScreen(
                     }
                 }
 
-                // Live Timer + Reference Timestamp
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     val elapsedMs = when {
                         ongoing != null -> state.nowEpochMs - ongoing.startEpochMs
@@ -180,11 +180,15 @@ fun TodayScreen(
                     Spacer(Modifier.height(4.dp))
 
                     val subtitle = when {
-                        ongoing != null ->
-                            "Eingeschlafen um ${TimeFormatting.formatClock(ongoing.startEpochMs)} Uhr"
-                        latestCompleted?.endEpochMs != null ->
-                            "Aufgewacht um ${TimeFormatting.formatClock(latestCompleted.endEpochMs)} Uhr"
-                        else -> "Noch kein Schlaf aufgezeichnet"
+                        ongoing != null -> stringResource(
+                            R.string.fell_asleep_at,
+                            TimeFormatting.formatClock(ongoing.startEpochMs, context)
+                        )
+                        latestCompleted?.endEpochMs != null -> stringResource(
+                            R.string.woke_up_at,
+                            TimeFormatting.formatClock(latestCompleted.endEpochMs, context)
+                        )
+                        else -> stringResource(R.string.no_sleep_yet)
                     }
                     Text(
                         text = subtitle,
@@ -193,7 +197,6 @@ fun TodayScreen(
                     )
                 }
 
-                // Big Primary Sleep/Wake Toggle Button
                 Button(
                     onClick = onToggleSleep,
                     enabled = activeChild != null,
@@ -213,13 +216,14 @@ fun TodayScreen(
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = if (isSleeping) "Jetzt aufgewacht" else "Jetzt eingeschlafen",
+                        text = stringResource(
+                            if (isSleeping) R.string.action_woke_up_now else R.string.action_fell_asleep_now
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
 
-                // Quick Timestamp Adjustment Buttons (-15, -5, +5 Min)
                 val canAdjust = ongoing != null || latestCompleted?.endEpochMs != null
                 if (canAdjust) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -229,11 +233,10 @@ fun TodayScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = if (isSleeping) {
-                                "Einschlafzeit anpassen (mehrfach tippbar):"
-                            } else {
-                                "Letzte Aufwachzeit anpassen (mehrfach tippbar):"
-                            },
+                            text = stringResource(
+                                if (isSleeping) R.string.adjust_sleep_start_hint
+                                else R.string.adjust_wake_time_hint
+                            ),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
@@ -244,19 +247,19 @@ fun TodayScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             AdjustChipButton(
-                                label = "-15 Min",
+                                label = stringResource(R.string.adjust_minus_15),
                                 highlighted = false,
                                 onClick = { onAdjustTime(-15) },
                                 modifier = Modifier.weight(1f)
                             )
                             AdjustChipButton(
-                                label = "-5 Min",
+                                label = stringResource(R.string.adjust_minus_5),
                                 highlighted = true,
                                 onClick = { onAdjustTime(-5) },
                                 modifier = Modifier.weight(1f)
                             )
                             AdjustChipButton(
-                                label = "+5 Min",
+                                label = stringResource(R.string.adjust_plus_5),
                                 highlighted = false,
                                 onClick = { onAdjustTime(5) },
                                 modifier = Modifier.weight(1f)
@@ -267,7 +270,6 @@ fun TodayScreen(
             }
         }
 
-        // Prediction Card (7-day wake-window estimate)
         PredictionCard(
             prediction = state.prediction,
             reminderEnabled = state.settings.reminderEnabled,
@@ -275,7 +277,6 @@ fun TodayScreen(
             reminderLeadMinutes = state.settings.reminderLeadMinutes
         )
 
-        // Manual Date/Time Entry Button
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -300,7 +301,7 @@ fun TodayScreen(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Schlaf manuell per Datum/Uhrzeit eintragen",
+                    text = stringResource(R.string.manual_entry_button),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -348,6 +349,7 @@ private fun PredictionCard(
     bedtimeReminderEnabled: Boolean,
     reminderLeadMinutes: Int
 ) {
+    val context = LocalContext.current
     val trudelColors = LocalTrudelColors.current
 
     Surface(
@@ -378,7 +380,7 @@ private fun PredictionCard(
                         tint = trudelColors.sleepAccent
                     )
                     Text(
-                        text = "Schätzung (letzte 7 Tage)",
+                        text = stringResource(R.string.prediction_title),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -408,7 +410,11 @@ private fun PredictionCard(
                             tint = if (activeForKind) trudelColors.sleepAccent else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = if (activeForKind) "-${reminderLeadMinutes} Min" else "Aus",
+                            text = if (activeForKind) {
+                                stringResource(R.string.prediction_lead_chip, reminderLeadMinutes)
+                            } else {
+                                stringResource(R.string.off)
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = if (activeForKind) trudelColors.sleepAccent else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -419,50 +425,69 @@ private fun PredictionCard(
             when (prediction) {
                 is SleepPrediction.InsufficientData -> {
                     Text(
-                        text = "Sammle noch Daten für eine verlässliche Schätzung…",
+                        text = stringResource(R.string.prediction_insufficient_title),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "Erfasst in den letzten 7 Tagen: ${prediction.completedSessionsCount} Schläfchen an ${prediction.coveredDaysCount} Tag(en). Ab 3 Einträgen über mindestens 2 Tage wird eine Prognose berechnet.",
+                        text = stringResource(
+                            R.string.prediction_insufficient_body,
+                            prediction.completedSessionsCount,
+                            prediction.coveredDaysCount
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
                 is SleepPrediction.Ready -> {
-                    val nextTimeStr = TimeFormatting.formatClock(prediction.nextSleepStartEpochMs)
+                    val nextTimeStr = TimeFormatting.formatClock(prediction.nextSleepStartEpochMs, context)
                     val durStr = TimeFormatting.formatDurationCompact(prediction.estimatedDurationMinutes)
-                    val kindLabel = if (prediction.kind == SleepKind.NIGHT) "Nachtschlaf" else "Schläfchen"
 
                     if (prediction.expectedWakeEpochMs != null) {
-                        val wakeStr = TimeFormatting.formatClock(prediction.expectedWakeEpochMs)
+                        val wakeStr = TimeFormatting.formatClock(prediction.expectedWakeEpochMs, context)
                         Text(
-                            text = "Voraussichtlich wach gegen $wakeStr Uhr",
+                            text = stringResource(R.string.prediction_wake_expected, wakeStr),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Danach nächster $kindLabel ca. $nextTimeStr Uhr (ca. $durStr)",
+                            text = stringResource(
+                                if (prediction.kind == SleepKind.NIGHT) R.string.prediction_then_next_night
+                                else R.string.prediction_then_next_nap,
+                                nextTimeStr,
+                                durStr
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
                         val remindAtMs = prediction.nextSleepStartEpochMs - reminderLeadMinutes * 60_000L
                         val remindNote = when {
-                            !reminderEnabled -> "Erinnerung aus"
+                            !reminderEnabled -> stringResource(R.string.reminder_status_off)
                             prediction.kind == SleepKind.NIGHT && !bedtimeReminderEnabled ->
-                                "Bettgehzeit-Erinnerung aus"
-                            else -> "Erinnerung um ${TimeFormatting.formatClock(remindAtMs)} Uhr"
+                                stringResource(R.string.reminder_status_bedtime_off)
+                            else -> stringResource(
+                                R.string.reminder_status_at,
+                                TimeFormatting.formatClock(remindAtMs, context)
+                            )
                         }
 
                         Text(
-                            text = "Nächstes $kindLabel ca. $nextTimeStr Uhr",
+                            text = stringResource(
+                                if (prediction.kind == SleepKind.NIGHT) R.string.prediction_next_night
+                                else R.string.prediction_next_nap,
+                                nextTimeStr
+                            ),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Erwartete Dauer: ca. $durStr · $remindNote",
+                            text = stringResource(
+                                R.string.prediction_duration_and_reminder,
+                                durStr,
+                                remindNote
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

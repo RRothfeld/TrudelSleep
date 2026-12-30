@@ -1,16 +1,18 @@
 package de.trudelsleep.app
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.StringRes
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -34,10 +36,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.trudelsleep.app.data.db.SleepSessionEntity
 import de.trudelsleep.app.ui.MainViewModel
+import de.trudelsleep.app.ui.UiMessage
 import de.trudelsleep.app.ui.components.SleepSessionDialog
 import de.trudelsleep.app.ui.screens.OverviewScreen
 import de.trudelsleep.app.ui.screens.SettingsScreen
@@ -48,13 +52,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
-private enum class AppTab(val label: String) {
-    TODAY("Heute"),
-    OVERVIEW("7 Tage"),
-    SETTINGS("Optionen")
+private enum class AppTab(@StringRes val labelRes: Int) {
+    TODAY(R.string.tab_today),
+    OVERVIEW(R.string.tab_seven_days),
+    SETTINGS(R.string.tab_settings)
 }
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainViewModel by viewModels {
         MainViewModel.Factory((application as TrudelSleepApp).sleepRepository)
@@ -107,7 +111,7 @@ private fun TrudelSleepRoot(viewModel: MainViewModel) {
         if (granted) {
             viewModel.setReminderEnabled(true)
         } else {
-            viewModel.showMessage("Benachrichtigungsberechtigung wurde nicht erteilt.")
+            viewModel.showMessage(R.string.msg_notification_denied)
         }
     }
 
@@ -125,7 +129,7 @@ private fun TrudelSleepRoot(viewModel: MainViewModel) {
                     }.isSuccess
                 }
                 viewModel.showMessage(
-                    if (ok) "Schlaftagebuch als CSV exportiert." else "CSV-Export fehlgeschlagen."
+                    if (ok) R.string.msg_csv_exported else R.string.msg_csv_export_failed
                 )
             }
         }
@@ -146,7 +150,7 @@ private fun TrudelSleepRoot(viewModel: MainViewModel) {
                 if (content != null) {
                     viewModel.importCsv(content)
                 } else {
-                    viewModel.showMessage("CSV-Datei konnte nicht gelesen werden.")
+                    viewModel.showMessage(R.string.msg_csv_read_failed)
                 }
             }
         }
@@ -155,7 +159,7 @@ private fun TrudelSleepRoot(viewModel: MainViewModel) {
     LaunchedEffect(state.statusMessage) {
         val msg = state.statusMessage
         if (msg != null) {
-            snackbarHostState.showSnackbar(msg)
+            snackbarHostState.showSnackbar(resolveUiMessage(context, msg))
             viewModel.clearMessage()
         }
     }
@@ -168,23 +172,27 @@ private fun TrudelSleepRoot(viewModel: MainViewModel) {
             NavigationBar(
                 containerColor = MaterialTheme.colorScheme.surface
             ) {
+                val todayLabel = stringResource(AppTab.TODAY.labelRes)
+                val overviewLabel = stringResource(AppTab.OVERVIEW.labelRes)
+                val settingsLabel = stringResource(AppTab.SETTINGS.labelRes)
+
                 NavigationBarItem(
                     selected = currentTab == AppTab.TODAY,
                     onClick = { currentTab = AppTab.TODAY },
-                    icon = { Icon(Icons.Rounded.Bedtime, contentDescription = AppTab.TODAY.label) },
-                    label = { Text(AppTab.TODAY.label) }
+                    icon = { Icon(Icons.Rounded.Bedtime, contentDescription = todayLabel) },
+                    label = { Text(todayLabel) }
                 )
                 NavigationBarItem(
                     selected = currentTab == AppTab.OVERVIEW,
                     onClick = { currentTab = AppTab.OVERVIEW },
-                    icon = { Icon(Icons.Rounded.BarChart, contentDescription = AppTab.OVERVIEW.label) },
-                    label = { Text(AppTab.OVERVIEW.label) }
+                    icon = { Icon(Icons.Rounded.BarChart, contentDescription = overviewLabel) },
+                    label = { Text(overviewLabel) }
                 )
                 NavigationBarItem(
                     selected = currentTab == AppTab.SETTINGS,
                     onClick = { currentTab = AppTab.SETTINGS },
-                    icon = { Icon(Icons.Rounded.Settings, contentDescription = AppTab.SETTINGS.label) },
-                    label = { Text(AppTab.SETTINGS.label) }
+                    icon = { Icon(Icons.Rounded.Settings, contentDescription = settingsLabel) },
+                    label = { Text(settingsLabel) }
                 )
             }
         }
@@ -245,6 +253,7 @@ private fun TrudelSleepRoot(viewModel: MainViewModel) {
                     importCsvLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*"))
                 },
                 onSelectThemeMode = viewModel::setThemeMode,
+                onSelectLanguage = viewModel::setAppLanguage,
                 modifier = Modifier.padding(innerPadding)
             )
         }
@@ -270,5 +279,28 @@ private fun TrudelSleepRoot(viewModel: MainViewModel) {
                 }
             }
         )
+    }
+}
+
+private fun resolveUiMessage(context: Context, message: UiMessage): String = when (message) {
+    is UiMessage.Resource -> if (message.arg != null) {
+        context.getString(message.resId, message.arg)
+    } else {
+        context.getString(message.resId)
+    }
+
+    is UiMessage.CsvImported -> buildString {
+        val s = message.summary
+        append(context.getString(R.string.msg_csv_imported_base, s.importedSessions))
+        if (s.skippedDuplicates > 0) {
+            append(context.getString(R.string.msg_csv_skipped_duplicates, s.skippedDuplicates))
+        }
+        if (s.createdChildren > 0) {
+            append(context.getString(R.string.msg_csv_created_children, s.createdChildren))
+        }
+        if (s.invalidRows > 0) {
+            append(context.getString(R.string.msg_csv_invalid_rows, s.invalidRows))
+        }
+        append(".")
     }
 }

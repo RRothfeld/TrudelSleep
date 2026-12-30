@@ -43,9 +43,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import de.trudelsleep.app.R
 import de.trudelsleep.app.data.db.ChildEntity
+import de.trudelsleep.app.data.prefs.AppLanguage
 import de.trudelsleep.app.data.prefs.ThemeMode
 import de.trudelsleep.app.ui.MainUiState
 import de.trudelsleep.app.ui.theme.LocalTrudelColors
@@ -62,6 +66,7 @@ fun SettingsScreen(
     onExportCsv: () -> Unit,
     onImportCsv: () -> Unit,
     onSelectThemeMode: (ThemeMode) -> Unit,
+    onSelectLanguage: (AppLanguage) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val trudelColors = LocalTrudelColors.current
@@ -79,7 +84,7 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Optionen",
+            text = stringResource(R.string.settings_title),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
@@ -92,7 +97,7 @@ fun SettingsScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Kinder",
+                    text = stringResource(R.string.section_children),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -111,7 +116,7 @@ fun SettingsScreen(
                         tint = trudelColors.sleepAccent
                     )
                     Text(
-                        text = "Kind hinzufügen",
+                        text = stringResource(R.string.add_child),
                         style = MaterialTheme.typography.labelLarge,
                         color = trudelColors.sleepAccent,
                         fontWeight = FontWeight.SemiBold
@@ -152,7 +157,7 @@ fun SettingsScreen(
                                     )
                                     if (isActive) {
                                         Text(
-                                            text = "Aktiv ausgewählt",
+                                            text = stringResource(R.string.child_active),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = trudelColors.sleepAccent
                                         )
@@ -164,7 +169,7 @@ fun SettingsScreen(
                                 IconButton(onClick = { editingChild = child }) {
                                     Icon(
                                         imageVector = Icons.Rounded.Edit,
-                                        contentDescription = "Umbenennen",
+                                        contentDescription = stringResource(R.string.rename),
                                         modifier = Modifier.size(18.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -173,7 +178,7 @@ fun SettingsScreen(
                                     IconButton(onClick = { deletingChild = child }) {
                                         Icon(
                                             imageVector = Icons.Rounded.DeleteOutline,
-                                            contentDescription = "Löschen",
+                                            contentDescription = stringResource(R.string.delete),
                                             modifier = Modifier.size(18.dp),
                                             tint = MaterialTheme.colorScheme.error
                                         )
@@ -195,12 +200,12 @@ fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Schlaf-Erinnerung",
+                        text = stringResource(R.string.section_reminder),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "Vor geschätztem nächsten Schläfchen benachrichtigen",
+                        text = stringResource(R.string.reminder_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -227,12 +232,12 @@ fun SettingsScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Abendliche Bettgehzeit",
+                            text = stringResource(R.string.bedtime_reminder_title),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            text = "Auch vor dem Nachtschlaf erinnern",
+                            text = stringResource(R.string.bedtime_reminder_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -247,7 +252,7 @@ fun SettingsScreen(
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Vorlaufzeit (Standard: 30 Min):",
+                        text = stringResource(R.string.lead_time_label),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -288,7 +293,7 @@ fun SettingsScreen(
         // CSV Export & Import
         SettingsCard {
             Text(
-                text = "Schlaftagebuch (CSV)",
+                text = stringResource(R.string.section_csv),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
@@ -317,7 +322,7 @@ fun SettingsScreen(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Exportieren",
+                            text = stringResource(R.string.csv_export),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Medium
                         )
@@ -344,7 +349,7 @@ fun SettingsScreen(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Importieren",
+                            text = stringResource(R.string.csv_import),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Medium
                         )
@@ -353,7 +358,7 @@ fun SettingsScreen(
             }
 
             Text(
-                text = "Exportiert alle Kinder und die komplette Historie als UTF-8-CSV. Beim Import werden Einträge ohne Duplikate zusammengeführt.",
+                text = stringResource(R.string.csv_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -362,7 +367,7 @@ fun SettingsScreen(
         // Theme Mode
         SettingsCard {
             Text(
-                text = "Darstellung",
+                text = stringResource(R.string.section_appearance),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
@@ -371,9 +376,9 @@ fun SettingsScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 listOf(
-                    ThemeMode.SYSTEM to "System",
-                    ThemeMode.DARK to "Dunkel",
-                    ThemeMode.LIGHT to "Hell"
+                    ThemeMode.SYSTEM to stringResource(R.string.theme_system),
+                    ThemeMode.DARK to stringResource(R.string.theme_dark),
+                    ThemeMode.LIGHT to stringResource(R.string.theme_light)
                 ).forEach { (mode, label) ->
                     val selected = settings.themeMode == mode
                     Surface(
@@ -392,7 +397,53 @@ fun SettingsScreen(
                                 text = label,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (selected) trudelColors.sleepOnPrimary else MaterialTheme.colorScheme.onSurface
+                                color = if (selected) trudelColors.sleepOnPrimary else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Language Selection
+        SettingsCard {
+            Text(
+                text = stringResource(R.string.section_language),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(
+                    AppLanguage.SYSTEM to stringResource(R.string.language_system),
+                    AppLanguage.EN to stringResource(R.string.language_en),
+                    AppLanguage.DE to stringResource(R.string.language_de),
+                    AppLanguage.FR to stringResource(R.string.language_fr)
+                ).forEach { (lang, label) ->
+                    val selected = settings.appLanguage == lang
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { onSelectLanguage(lang) },
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (selected) trudelColors.sleepPrimary else trudelColors.subtleSurface
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (selected) trudelColors.sleepOnPrimary else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -405,7 +456,7 @@ fun SettingsScreen(
 
     if (showAddChildDialog) {
         ChildNameDialog(
-            title = "Kind hinzufügen",
+            title = stringResource(R.string.add_child),
             initialName = "",
             onDismiss = { showAddChildDialog = false },
             onConfirm = { name ->
@@ -417,7 +468,7 @@ fun SettingsScreen(
 
     editingChild?.let { child ->
         ChildNameDialog(
-            title = "Kind umbenennen",
+            title = stringResource(R.string.rename_child),
             initialName = child.name,
             onDismiss = { editingChild = null },
             onConfirm = { name ->
@@ -430,9 +481,9 @@ fun SettingsScreen(
     deletingChild?.let { child ->
         AlertDialog(
             onDismissRequest = { deletingChild = null },
-            title = { Text("${child.name} entfernen?") },
+            title = { Text(stringResource(R.string.delete_child_title, child.name)) },
             text = {
-                Text("Alle gespeicherten Schlafeinträge für ${child.name} werden ebenfalls entfernt.")
+                Text(stringResource(R.string.delete_child_message, child.name))
             },
             confirmButton = {
                 Button(
@@ -441,12 +492,12 @@ fun SettingsScreen(
                         deletingChild = null
                     }
                 ) {
-                    Text("Entfernen")
+                    Text(stringResource(R.string.remove))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deletingChild = null }) {
-                    Text("Abbrechen")
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -489,7 +540,7 @@ private fun ChildNameDialog(
                 value = name,
                 onValueChange = { name = it },
                 singleLine = true,
-                label = { Text("Name des Kindes") },
+                label = { Text(stringResource(R.string.child_name_label)) },
                 modifier = Modifier.fillMaxWidth()
             )
         },
@@ -498,12 +549,12 @@ private fun ChildNameDialog(
                 enabled = name.trim().isNotEmpty(),
                 onClick = { onConfirm(name.trim()) }
             ) {
-                Text("Speichern")
+                Text(stringResource(R.string.save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Abbrechen")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

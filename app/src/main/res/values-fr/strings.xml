@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TrudelSleep</string>
+    <string name="default_child_name">Trudel</string>
+    <string name="widget_name">TrudelSleep – Sommeil/Éveil</string>
+    <string name="widget_description">Basculer rapidement entre sommeil et éveil pour un enfant sélectionné</string>
+    <string name="widget_config_title">Choisir un enfant pour le widget</string>
+
+    <!-- Navigation -->
+    <string name="tab_today">Aujourd\'hui</string>
+    <string name="tab_seven_days">7 jours</string>
+    <string name="tab_settings">Options</string>
+
+    <!-- Common -->
+    <string name="save">Enregistrer</string>
+    <string name="cancel">Annuler</string>
+    <string name="delete">Supprimer</string>
+    <string name="remove">Supprimer</string>
+    <string name="edit">Modifier</string>
+    <string name="rename">Renommer</string>
+    <string name="new_item">Nouveau</string>
+    <string name="off">Désactivé</string>
+    <string name="ready">Prêt</string>
+
+    <!-- Today Screen -->
+    <string name="status_sleeping">%1$s dort</string>
+    <string name="status_awake">%1$s est éveillé(e)</string>
+    <string name="fell_asleep_at">Endormi(e) à %1$s</string>
+    <string name="woke_up_at">Réveillé(e) à %1$s</string>
+    <string name="no_sleep_yet">Aucun sommeil enregistré</string>
+    <string name="action_woke_up_now">Réveillé(e) maintenant</string>
+    <string name="action_fell_asleep_now">Endormi(e) maintenant</string>
+    <string name="adjust_sleep_start_hint">Ajuster l\'endormissement (plusieurs clics) :</string>
+    <string name="adjust_wake_time_hint">Ajuster le dernier réveil (plusieurs clics) :</string>
+    <string name="adjust_minus_15">-15 min</string>
+    <string name="adjust_minus_5">-5 min</string>
+    <string name="adjust_plus_5">+5 min</string>
+    <string name="manual_entry_button">Saisir un sommeil par date/heure</string>
+
+    <!-- Prediction -->
+    <string name="prediction_title">Estimation (7 derniers jours)</string>
+    <string name="prediction_lead_chip">-%1$d min</string>
+    <string name="prediction_insufficient_title">Collecte de données pour une estimation fiable…</string>
+    <string name="prediction_insufficient_body">Enregistré sur 7 jours : %1$d sommeils sur %2$d jour(s). Une estimation s\'affiche dès 3 entrées sur au moins 2 jours.</string>
+    <string name="prediction_wake_expected">Réveil estimé vers %1$s</string>
+    <string name="prediction_then_next_nap">Puis prochaine sieste vers %1$s (env. %2$s)</string>
+    <string name="prediction_then_next_night">Puis coucher vers %1$s (env. %2$s)</string>
+    <string name="prediction_next_nap">Prochaine sieste vers %1$s</string>
+    <string name="prediction_next_night">Sommeil de nuit vers %1$s</string>
+    <string name="prediction_duration_and_reminder">Durée estimée : env. %1$s · %2$s</string>
+    <string name="reminder_status_off">Rappel désactivé</string>
+    <string name="reminder_status_bedtime_off">Rappel du coucher désactivé</string>
+    <string name="reminder_status_at">Rappel à %1$s</string>
+
+    <!-- Overview Screen -->
+    <string name="overview_title">7 derniers jours</string>
+    <string name="metric_avg_sleep_day">Moy. sommeil / jour</string>
+    <string name="metric_avg_naps">Moy. siestes / jour</string>
+    <string name="metric_naps_each">%1$s · env. %2$s</string>
+    <string name="timeline_title">Rythme de sommeil (0–24h)</string>
+    <string name="legend_night">Nuit</string>
+    <string name="legend_day">Jour</string>
+    <string name="timeline_sum">Tot.</string>
+    <string name="timeline_today_short">Auj.</string>
+    <string name="day_today">Aujourd\'hui</string>
+    <string name="day_yesterday">Hier</string>
+    <string name="entries_last_7_days">Entrées (7 derniers jours)</string>
+    <string name="entries_empty">Aucune entrée sur les 7 derniers jours.</string>
+    <string name="session_ongoing">en cours</string>
+    <string name="sleep_kind_night">Nuit</string>
+    <string name="sleep_kind_nap">Sieste</string>
+
+    <!-- Session Dialog -->
+    <string name="dialog_add_sleep_title">Saisir un sommeil</string>
+    <string name="dialog_edit_sleep_title">Modifier l\'entrée</string>
+    <string name="label_fell_asleep">Endormi(e)</string>
+    <string name="label_still_sleeping">Dort encore (en cours)</string>
+    <string name="label_woke_up">Réveillé(e)</string>
+    <string name="error_end_before_start">L\'heure de réveil doit être après l\'endormissement.</string>
+    <string name="calculated_duration">Durée calculée : %1$s</string>
+    <string name="delete_entry">Supprimer l\'entrée</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Options</string>
+    <string name="section_children">Enfants</string>
+    <string name="add_child">Ajouter un enfant</string>
+    <string name="child_active">Actif</string>
+    <string name="rename_child">Renommer l\'enfant</string>
+    <string name="child_name_label">Prénom de l\'enfant</string>
+    <string name="delete_child_title">Supprimer %1$s ?</string>
+    <string name="delete_child_message">Toutes les entrées de sommeil de %1$s seront également supprimées.</string>
+    <string name="section_reminder">Rappel de sommeil</string>
+    <string name="reminder_subtitle">Notifier avant la prochaine sieste estimée</string>
+    <string name="bedtime_reminder_title">Coucher du soir</string>
+    <string name="bedtime_reminder_subtitle">Notifier aussi avant la nuit</string>
+    <string name="lead_time_label">Délai d\'avance (par défaut : 30 min) :</string>
+    <string name="section_csv">Journal de sommeil (CSV)</string>
+    <string name="csv_export">Exporter</string>
+    <string name="csv_import">Importer</string>
+    <string name="csv_hint">Exporte tous les enfants et l\'historique complet en CSV UTF-8. L\'import fusionne sans doublons.</string>
+    <string name="section_appearance">Apparence</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_light">Clair</string>
+    <string name="section_language">Langue</string>
+    <string name="language_system">Système</string>
+    <string name="language_en">English</string>
+    <string name="language_de">Deutsch</string>
+    <string name="language_fr">Français</string>
+
+    <!-- Widget -->
+    <string name="widget_state_sleeping">Dort</string>
+    <string name="widget_state_awake">Éveillé</string>
+    <string name="widget_config_subtitle">Choisissez l\'enfant pour lequel ce widget bascule entre sommeil et éveil.</string>
+    <string name="widget_config_or_add">Ou ajouter un nouvel enfant</string>
+    <string name="widget_config_name_label">Prénom</string>
+    <string name="widget_config_add_and_select">Ajouter et choisir</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Rappels de sommeil</string>
+    <string name="notification_channel_desc">Vous prévient avant le prochain sommeil estimé.</string>
+    <string name="notification_title_nap">%1$s va bientôt fatiguer</string>
+    <string name="notification_title_night">Heure du coucher pour %1$s</string>
+    <string name="notification_body_nap">Sieste estimée vers %1$s (env. %2$s).</string>
+    <string name="notification_body_night">Sommeil de nuit estimé vers %1$s (env. %2$s).</string>
+
+    <!-- Duration Long Format -->
+    <string name="duration_hours_minutes_long">%1$d h %2$d min</string>
+    <string name="duration_hours_long">%1$d h</string>
+    <string name="duration_minutes_long">%1$d min</string>
+
+    <!-- Status Messages -->
+    <string name="msg_time_cannot_shift">Impossible de décaler davantage l\'horaire.</string>
+    <string name="msg_session_updated">Entrée mise à jour.</string>
+    <string name="msg_session_saved">Entrée enregistrée.</string>
+    <string name="msg_session_deleted">Entrée supprimée.</string>
+    <string name="msg_child_added">%1$s ajouté(e).</string>
+    <string name="msg_child_renamed">Prénom mis à jour.</string>
+    <string name="msg_child_removed">%1$s supprimé(e).</string>
+    <string name="msg_notification_denied">L\'autorisation de notification n\'a pas été accordée.</string>
+    <string name="msg_csv_exported">Journal exporté en CSV.</string>
+    <string name="msg_csv_export_failed">Échec de l\'export CSV.</string>
+    <string name="msg_csv_read_failed">Impossible de lire le fichier CSV.</string>
+    <string name="msg_csv_imported_base">%1$d entrées importées</string>
+    <string name="msg_csv_skipped_duplicates">, %1$d doublons ignorés</string>
+    <string name="msg_csv_created_children">, %1$d enfants créés</string>
+    <string name="msg_csv_invalid_rows">, %1$d lignes invalides ignorées</string>
+</resources>

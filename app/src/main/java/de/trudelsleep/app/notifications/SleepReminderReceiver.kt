@@ -39,7 +39,8 @@ class SleepReminderReceiver : BroadcastReceiver() {
                     childName = childName,
                     predictedStartEpochMs = predictedStartMs,
                     estimatedDurationMinutes = estimatedDurationMin,
-                    kind = kind
+                    kind = kind,
+                    language = settings.appLanguage
                 )
             } finally {
                 pendingResult.finish()

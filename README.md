@@ -1,81 +1,82 @@
 # TrudelSleep
 
-**Minimalistischer, augenschonender Babyschlaf-Tracker für Android – kostenlos, werbefrei, 100 % offline & Open Source (FOSS).**
+**English** · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md)
 
-[![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT%20(FOSS)-46509A.svg)](LICENSE)
+**A minimalist, eye-friendly baby sleep tracker for Android — free, ad-free, 100% offline & Open Source (FOSS).**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT%20(FOSS)-46509A.svg)](LICENSE)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84.svg)](#installation)
-[![Keine Werbung](https://img.shields.io/badge/Werbung%20%26%20Tracking-Keine-2E7D32.svg)](#datenschutz--foss)
-[![Aktuelle Version](https://img.shields.io/badge/Release-v1.0.2-D98A36.svg)](https://github.com/RRothfeld/TrudelSleep/releases/latest)
+[![No Ads or Tracking](https://img.shields.io/badge/Ads%20%26%20Tracking-None-2E7D32.svg)](#privacy--foss)
+[![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20DE%20%7C%20FR-6A7BE8.svg)](#features)
+[![Latest Release](https://img.shields.io/badge/Release-v1.1.0-D98A36.svg)](https://github.com/RRothfeld/TrudelSleep/releases/latest)
 
 ---
 
-> ### Aktuelle Android-APK herunterladen
+> ### Download the Latest Android APK
 >
-> **[TrudelSleep-v1.0.2.apk direkt herunterladen (GitHub Release)](https://github.com/RRothfeld/TrudelSleep/releases/latest/download/TrudelSleep-v1.0.2.apk)**
+> **[Download TrudelSleep-v1.1.0.apk (GitHub Release)](https://github.com/RRothfeld/TrudelSleep/releases/latest/download/TrudelSleep-v1.1.0.apk)**
 >
-> Alle Releases: **[GitHub Releases](https://github.com/RRothfeld/TrudelSleep/releases/latest)** · Direkt im Repository: [`apk/TrudelSleep-v1.0.2.apk`](apk/TrudelSleep-v1.0.2.apk)
+> All releases: **[GitHub Releases](https://github.com/RRothfeld/TrudelSleep/releases/latest)** · Direct file in repo: [`apk/TrudelSleep-v1.1.0.apk`](apk/TrudelSleep-v1.1.0.apk)
 
 ---
 
-## Datenschutz & FOSS
+## Privacy & FOSS
 
-- **100 % kostenlos & Open Source:** Unter der [MIT-Lizenz](LICENSE) veröffentlicht – der komplette Quellcode ist offen einsehbar.
-- **Keine Werbung, keine Abos, keine In-App-Käufe.**
-- **Kein Tracking & kein Account:** Keine Analyse-SDKs, keine Cloud-Pflicht, keine Anmeldung.
-- **100 % Offline:** TrudelSleep fordert im [`AndroidManifest.xml`](app/src/main/AndroidManifest.xml) **keine Internet-Berechtigung** an. Alle Daten bleiben ausschließlich lokal auf deinem Gerät und lassen sich jederzeit als offene CSV-Datei sichern.
+- **100% Free & Open Source:** Licensed under the [MIT License](LICENSE) — the entire source code is publicly auditable.
+- **No Ads, No Subscriptions, No In-App Purchases.**
+- **Zero Tracking & No Account:** No analytics SDKs, no cloud lock-in, no sign-up required.
+- **100% Offline:** TrudelSleep does not even request the `INTERNET` permission in [`AndroidManifest.xml`](app/src/main/AndroidManifest.xml). All sleep logs remain strictly on your device and can be backed up anytime as open CSV files.
 
-## Beispiel-Screenshots
+## Screenshots
 
-| Heute & Schätzung | 7-Tage-Übersicht | Home-Screen-Widgets (`1×1`–`4×1`) | Optionen & CSV |
+| Today & Estimate | 7-Day Overview | Home Screen Widgets (`1×1`–`4×1`) | Settings & Languages |
 | :---: | :---: | :---: | :---: |
-| ![Heute Ansicht](docs/screenshots/01_heute.png) | ![7-Tage-Übersicht](docs/screenshots/02_sieben_tage.png) | ![Home-Screen-Widgets](docs/screenshots/03_widgets.png) | ![Optionen und CSV](docs/screenshots/04_optionen.png) |
+| ![Today screen](docs/screenshots/en/01_today.png) | ![7-day overview](docs/screenshots/en/02_seven_days.png) | ![Home screen widgets](docs/screenshots/en/03_widgets.png) | ![Settings screen](docs/screenshots/en/04_settings.png) |
 
-## Funktionen
+## Features
 
-- **Mehrere Kinder verwalten:** Schneller Wechsel in der App sowie eigene Home-Screen-Widgets pro Kind.
-- **Ein-Tipp-Aufzeichnung:** Großer *„Jetzt eingeschlafen“* / *„Jetzt aufgewacht“*-Knopf mit Live-Timer sowie manuelle Erfassung und Bearbeitung über Datums- und Uhrzeitauswahl.
-- **Schnelle Zeit-Anpassung:** `-15 Min`, `-5 Min` und `+5 Min` Knöpfe verschieben den zuletzt gesetzten Zeitstempel (Einschlafzeit beim Schlafen, letzte Aufwachzeit im Wachzustand) – einfach mehrfach tippbar.
-- **Skalierbares Home-Screen-Widget:** Zeigt nur den Namen des gewählten Kindes und den Schlafen/Wach-Umschalter; passt sich flexibel von **`1×1`** über `2×2` bis `4×1` sowie an den Hell-/Dunkelmodus des Systems an.
-- **7-Tage-Übersicht:** Visuelle 24-Stunden-Zeitleiste (Tag- vs. Nachtschlaf, sauber über Mitternacht getrennt) mit Durchschnittswerten und bearbeitbaren Einzeleinträgen. Ältere Einträge bleiben dauerhaft lokal gespeichert.
-- **Schlaf-Schätzung (Prognose):** Wachfenster-basierter 7-Tage-Durchschnitt mit automatischer Tag-/Nacht-Trennung und Tageszeit-Buckets (inkl. Hinweis bei noch zu geringer Datenbasis).
-- **Erinnerungen:** Optional aktivierbare Benachrichtigung vor dem geschätzten nächsten Schläfchen (Standard: `30 Min` Vorlaufzeit), mit separatem Schalter für die abendliche Bettgehzeit.
-- **CSV-Export & -Import:** Alle Kinder gemeinsam als UTF-8-CSV exportierbar und ohne Duplikate wieder importierbar (Merge).
-- **Augenschonender Nachtmodus:** Material-3-Design mit gedämpftem Nachtmodus, Hellmodus oder automatischer System-Anpassung.
+- **Multiple Children:** Switch quickly in the app and place dedicated home-screen widgets for each child.
+- **One-Tap Sleep Logging:** Large *"Fell asleep now"* / *"Woke up now"* button with live timer, plus manual date/time entry and editing.
+- **Quick Timestamp Adjustments:** `-15 min`, `-5 min`, and `+5 min` buttons shift the last recorded timestamp (sleep start while sleeping, last wake-up while awake) — tap repeatedly as needed.
+- **Resizable Home Screen Widget:** Displays only the selected child's name and the sleep/awake toggle; adapts seamlessly from **`1×1`** to `2×2` and `4×1`, following the system light/dark theme.
+- **7-Day Overview:** Visual 24-hour sleep timeline (day vs. night split cleanly across midnight) with daily averages and editable entries. Older history is preserved permanently in the local database.
+- **Sleep Prediction:** 7-day wake-window estimate with automatic day/night separation and time-of-day buckets (with a subtle hint while data is still being collected).
+- **Sleep Reminders:** Optional notification before the estimated next nap (default: `30 min` lead time), with a separate toggle to disable evening bedtime reminders.
+- **CSV Export & Import:** Export all children together as UTF-8 CSV and import backups with automatic duplicate-free merging.
+- **Multilingual & Night Mode:** Available in **English**, **Deutsch**, and **Français** (automatic system language or selectable directly in Settings), with Dark, Light, and System themes.
 
 ## Installation
 
-Voraussetzung: **Android 8.0 (API 26)** oder neuer.
+Requires **Android 8.0 (API 26)** or newer.
 
-1. Lade die aktuelle APK über den Download-Link oben herunter ([`TrudelSleep-v1.0.2.apk`](https://github.com/RRothfeld/TrudelSleep/releases/latest/download/TrudelSleep-v1.0.2.apk)).
-2. Öffne die heruntergeladene Datei auf deinem Android-Smartphone (z. B. über die Benachrichtigungsleiste oder die *Downloads*-App).
-3. Erlaube beim ersten Mal – falls Android danach fragt – in den Einstellungen einmalig **„Installation aus dieser Quelle zulassen“** (z. B. für deinen Browser oder Dateimanager).
-4. Tippe auf **Installieren** – fertig!
+1. Download the latest APK using the link above ([`TrudelSleep-v1.1.0.apk`](https://github.com/RRothfeld/TrudelSleep/releases/latest/download/TrudelSleep-v1.1.0.apk)).
+2. Open the downloaded file on your Android phone (from your notification shade or *Downloads* app).
+3. If prompted for the first time, allow **"Install unknown apps"** for your browser or file manager.
+4. Tap **Install** — done!
 
-> **Updates:** Ab Version `1.0.2` werden alle offiziellen APKs mit demselben Release-Keystore signiert. Neuere Versionen kannst du einfach direkt über die bestehende App installieren – alle gespeicherten Schlafdaten bleiben dabei erhalten.
+> **Seamless Updates:** All official releases from `v1.0.2` onward are signed with the same release keystore. Newer APKs can be installed directly over your existing app without losing any recorded sleep data.
 
-## Selbst bauen
+## Build from Source
 
-Voraussetzungen: JDK 17+ (empfohlen JDK 21) und Android SDK (API 35).
+Requirements: JDK 17+ (JDK 21 recommended) and Android SDK (API 35).
 
 ```bash
 ./gradlew testDebugUnitTest
 ./gradlew assembleRelease
 ```
 
-### Projektstruktur
+### Project Structure
 
-- `app/src/main/java/de/trudelsleep/app/data/` – Room-Datenbank, DataStore-Einstellungen, Repository
-- `app/src/main/java/de/trudelsleep/app/domain/` – Schlaf-Prognose (`SleepPredictor`), CSV-Codec (`SleepCsvCodec`), 7-Tage-Timeline
-- `app/src/main/java/de/trudelsleep/app/notifications/` – Erinnerungs-Scheduler (`ReminderScheduler`), BroadcastReceiver & Boot-Wiederherstellung
-- `app/src/main/java/de/trudelsleep/app/widget/` – Skalierbares Jetpack-Glance-Widget (`1×1`–`4×1`) & Konfigurationsdialog
-- `app/src/main/java/de/trudelsleep/app/ui/` – Material-3-Compose-Oberfläche (Heute, 7 Tage, Optionen)
+- `app/src/main/java/de/trudelsleep/app/data/` – Room database, DataStore settings, repository
+- `app/src/main/java/de/trudelsleep/app/domain/` – Sleep predictor (`SleepPredictor`), CSV codec (`SleepCsvCodec`), 7-day timeline
+- `app/src/main/java/de/trudelsleep/app/notifications/` – Reminder scheduler (`ReminderScheduler`), broadcast & boot receivers
+- `app/src/main/java/de/trudelsleep/app/widget/` – Resizable Jetpack Glance widget (`1×1`–`4×1`) & configuration activity
+- `app/src/main/java/de/trudelsleep/app/ui/` – Material 3 Jetpack Compose UI (Today, 7 Days, Settings)
 
-## Lizenz
+## License
 
-Dieses Projekt steht unter der [MIT-Lizenz](LICENSE).
+This project is licensed under the [MIT License](LICENSE).
 
-## Hinweis zur KI-Nutzung
+## AI Assistance Note
 
-Diese App wurde mit Unterstützung von **Google Antigravity (Gemini)** entwickelt.
-
-
+This app was developed with the assistance of **Google Antigravity (Gemini)**.

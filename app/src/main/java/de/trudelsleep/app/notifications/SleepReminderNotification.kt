@@ -13,29 +13,26 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import de.trudelsleep.app.MainActivity
 import de.trudelsleep.app.R
+import de.trudelsleep.app.data.prefs.AppLanguage
+import de.trudelsleep.app.data.prefs.LocaleHelper
 import de.trudelsleep.app.domain.model.SleepKind
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import de.trudelsleep.app.ui.TimeFormatting
 
 object SleepReminderNotification {
 
     const val CHANNEL_ID = "trudelsleep_reminders"
-    private val TIME_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
-    fun ensureChannel(context: Context) {
+    fun ensureChannel(context: Context, language: AppLanguage = AppLanguage.SYSTEM) {
+        val localized = LocaleHelper.localizedContext(context, language)
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val existing = manager.getNotificationChannel(CHANNEL_ID)
-        if (existing == null) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Schlaf-Erinnerungen",
-                NotificationManager.IMPORTANCE_DEFAULT
-            ).apply {
-                description = "Erinnert vor dem voraussichtlichen nächsten Schläfchen."
-            }
-            manager.createNotificationChannel(channel)
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            localized.getString(R.string.notification_channel_name),
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            description = localized.getString(R.string.notification_channel_desc)
         }
+        manager.createNotificationChannel(channel)
     }
 
     fun show(
@@ -44,7 +41,8 @@ object SleepReminderNotification {
         childName: String,
         predictedStartEpochMs: Long,
         estimatedDurationMinutes: Int,
-        kind: SleepKind
+        kind: SleepKind,
+        language: AppLanguage = AppLanguage.SYSTEM
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
@@ -54,23 +52,27 @@ object SleepReminderNotification {
             if (!granted) return
         }
 
-        ensureChannel(context)
+        val localized = LocaleHelper.localizedContext(context, language)
+        val locale = LocaleHelper.resolveLocale(language)
+        ensureChannel(context, language)
 
-        val predictedTimeText = Instant.ofEpochMilli(predictedStartEpochMs)
-            .atZone(ZoneId.systemDefault())
-            .format(TIME_FORMATTER)
-        val durationText = formatDurationGerman(estimatedDurationMinutes)
+        val predictedTimeText = TimeFormatting.formatClock(
+            epochMs = predictedStartEpochMs,
+            context = localized,
+            locale = locale
+        )
+        val durationText = TimeFormatting.formatDurationLong(estimatedDurationMinutes, localized)
 
         val title = if (kind == SleepKind.NIGHT) {
-            "Bettgehzeit für $childName"
+            localized.getString(R.string.notification_title_night, childName)
         } else {
-            "$childName wird bald müde"
+            localized.getString(R.string.notification_title_nap, childName)
         }
 
         val body = if (kind == SleepKind.NIGHT) {
-            "Geschätzter Nachtschlaf gegen $predictedTimeText Uhr (ca. $durationText)."
+            localized.getString(R.string.notification_body_night, predictedTimeText, durationText)
         } else {
-            "Geschätztes Schläfchen gegen $predictedTimeText Uhr (ca. $durationText)."
+            localized.getString(R.string.notification_body_nap, predictedTimeText, durationText)
         }
 
         val launchIntent = Intent(context, MainActivity::class.java).apply {
@@ -98,14 +100,4 @@ object SleepReminderNotification {
     }
 
     fun notificationIdFor(childId: Long): Int = 4100 + childId.toInt()
-
-    private fun formatDurationGerman(totalMinutes: Int): String {
-        val hours = totalMinutes / 60
-        val mins = totalMinutes % 60
-        return when {
-            hours > 0 && mins > 0 -> "${hours} Std. ${mins} Min."
-            hours > 0 -> "${hours} Std."
-            else -> "${mins} Min."
-        }
-    }
 }
