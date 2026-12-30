@@ -7,7 +7,7 @@ Eine minimalistische, augenschonende Android-App zum Tracken von Babyschlaf – 
 - **Mehrere Kinder verwalten:** Schneller Wechsel in der App sowie eigene Home-Screen-Widgets pro Kind.
 - **Ein-Tipp-Aufzeichnung:** Großer *„Jetzt eingeschlafen“* / *„Jetzt aufgewacht“*-Knopf sowie manuelle Erfassung und Bearbeitung über Datums- und Uhrzeitauswahl.
 - **Schnelle Zeit-Anpassung:** `-15 Min`, `-5 Min` und `+5 Min` Knöpfe verschieben den zuletzt gesetzten Zeitstempel (Einschlafzeit beim Schlafen, letzte Aufwachzeit im Wachzustand) – mehrfach tippbar.
-- **Skalierbares Home-Screen-Widget:** Zeigt ausschließlich den Namen des gewählten Kindes und den Schlafen/Wach-Umschalter; passt sich flexibel an kompakte (`2×2`) und breite (`4×1`) Widget-Größen an.
+- **Skalierbares Home-Screen-Widget:** Zeigt ausschließlich den Namen des gewählten Kindes und den Schlafen/Wach-Umschalter; passt sich flexibel ab **`1×1`** bis `2×2` und `4×1` an.
 - **7-Tage-Übersicht:** Visuelle 24-Stunden-Zeitleiste (Tag- vs. Nachtschlaf) mit Tages- und Durchschnittswerten sowie bearbeitbaren Einzeleinträgen. Ältere Einträge bleiben dauerhaft in der lokalen Datenbank erhalten.
 - **Schlaf-Schätzung (Prognose):** Wachfenster-basierte Schätzung mit Tag/Nacht-Trennung auf Basis der letzten 7 Tage (inkl. Hinweis, solange noch zu wenige Daten vorliegen).
 - **Erinnerungen:** Optional aktivierbare Benachrichtigung vor dem geschätzten nächsten Schläfchen (Standard: `30 Min` Vorlaufzeit), mit separatem Schalter zum Deaktivieren der abendlichen Bettgehzeit-Erinnerung.

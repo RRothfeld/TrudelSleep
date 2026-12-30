@@ -1,7 +1,6 @@
 package de.trudelsleep.app
 
 import android.app.Application
-import androidx.glance.appwidget.updateAll
 import de.trudelsleep.app.data.db.TrudelSleepDatabase
 import de.trudelsleep.app.data.prefs.SettingsRepository
 import de.trudelsleep.app.data.repository.SleepRepository
@@ -35,7 +34,7 @@ class TrudelSleepApp : Application() {
             settingsRepository = settingsRepository,
             reminderScheduler = reminderScheduler,
             onWidgetsNeedRefresh = {
-                runCatching { TrudelSleepWidget().updateAll(this@TrudelSleepApp) }
+                runCatching { TrudelSleepWidget.refreshAll(this@TrudelSleepApp) }
             }
         )
     }
