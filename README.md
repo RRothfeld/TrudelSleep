@@ -76,5 +76,6 @@ Dieses Projekt steht unter der [MIT-Lizenz](LICENSE).
 
 ## Hinweis zur KI-Nutzung
 
-Diese App wurde transparent mit Unterstützung von KI entwickelt – konkret mit **Google Antigravity** (Agentic-Coding-Assistent von Google DeepMind auf Basis von **Gemini**). Konzeption, Funktionsumfang, Design-Abstimmung und Tests am Gerät wurden dabei menschlich gesteuert und geprüft.
+Diese App wurde mit Unterstützung von **Google Antigravity (Gemini)** entwickelt.
+
 
