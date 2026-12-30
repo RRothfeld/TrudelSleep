@@ -41,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.trudelsleep.app.TrudelSleepApp
 import de.trudelsleep.app.data.db.ChildEntity
@@ -106,7 +105,7 @@ class WidgetConfigActivity : ComponentActivity() {
 
     private suspend fun confirmChildSelection(app: TrudelSleepApp, childId: Long) {
         app.settingsRepository.setWidgetChildId(appWidgetId, childId)
-        runCatching { TrudelSleepWidget().updateAll(this@WidgetConfigActivity) }
+        runCatching { TrudelSleepWidget.refreshAll(this@WidgetConfigActivity) }
 
         val resultIntent = Intent().apply {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)

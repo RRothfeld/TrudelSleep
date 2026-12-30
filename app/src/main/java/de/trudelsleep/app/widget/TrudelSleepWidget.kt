@@ -3,10 +3,15 @@ package de.trudelsleep.app.widget
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -25,8 +30,10 @@ import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
+import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -38,6 +45,8 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.state.GlanceStateDefinition
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -54,8 +63,10 @@ private val AWAKE_BTN_FG = ColorProvider(day = Color(0xFFFFFFFF), night = Color(
 
 class TrudelSleepWidget : GlanceAppWidget() {
 
+    override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
+
     override val sizeMode: SizeMode = SizeMode.Responsive(
-        setOf(COMPACT_SIZE, WIDE_SIZE)
+        setOf(TINY_1X1_SIZE, WIDE_SIZE, COMPACT_2X2_SIZE)
     )
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -63,12 +74,28 @@ class TrudelSleepWidget : GlanceAppWidget() {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
 
         val configuredChildId = app.settingsRepository.getWidgetChildId(appWidgetId)
-        val child = configuredChildId?.let { app.sleepRepository.getChildById(it) }
+        val initialChild = configuredChildId?.let { app.sleepRepository.getChildById(it) }
             ?: app.sleepRepository.ensureDefaultChildIfEmpty()
-
-        val isSleeping = app.sleepRepository.getOngoingSession(child.id) != null
+        val initialSessions = app.database.dao().getSessionsForChild(initialChild.id)
 
         provideContent {
+            // Observe refresh token so explicit updates always trigger recomposition
+            val prefs = currentState<Preferences>()
+            val refreshTick = prefs[LAST_UPDATED_KEY] ?: 0L
+            val children by app.sleepRepository.childrenFlow.collectAsState(initial = listOf(initialChild))
+            val targetChildId = remember(refreshTick) {
+                app.settingsRepository.getWidgetChildId(appWidgetId)
+            } ?: initialChild.id
+            val child = children.find { it.id == targetChildId } ?: children.firstOrNull() ?: initialChild
+
+            val sessionsFlow = remember(child.id) {
+                app.sleepRepository.observeSessionsForChild(child.id)
+            }
+            val sessions by sessionsFlow.collectAsState(
+                initial = if (child.id == initialChild.id) initialSessions else emptyList()
+            )
+            val isSleeping = sessions.any { it.endEpochMs == null }
+
             WidgetBody(
                 context = context,
                 childId = child.id,
@@ -86,7 +113,8 @@ class TrudelSleepWidget : GlanceAppWidget() {
         isSleeping: Boolean
     ) {
         val size = LocalSize.current
-        val isWideLayout = size.width >= 190.dp && size.height < 110.dp
+        val isTiny1x1 = size.width < 110.dp && size.height < 110.dp
+        val isWideLayout = size.width >= 110.dp && size.height < 110.dp
 
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -101,6 +129,48 @@ class TrudelSleepWidget : GlanceAppWidget() {
         val buttonFg = if (isSleeping) SLEEP_BTN_FG else AWAKE_BTN_FG
         val iconRes = if (isSleeping) R.drawable.ic_sleep_moon else R.drawable.ic_awake_sun
         val stateLabel = if (isSleeping) "Schläft" else "Wach"
+
+        if (isTiny1x1) {
+            // Ultra-compact 1x1 layout: entire tile toggles Sleep/Wake cleanly with name + icon + state
+            Column(
+                modifier = GlanceModifier
+                    .fillMaxSize()
+                    .background(buttonBg)
+                    .cornerRadius(20.dp)
+                    .clickable(toggleAction)
+                    .padding(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = childName,
+                    maxLines = 1,
+                    style = TextStyle(
+                        color = buttonFg,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+                Spacer(GlanceModifier.height(3.dp))
+                Image(
+                    provider = ImageProvider(iconRes),
+                    contentDescription = stateLabel,
+                    colorFilter = ColorFilter.tint(buttonFg),
+                    modifier = GlanceModifier.size(20.dp)
+                )
+                Spacer(GlanceModifier.height(2.dp))
+                Text(
+                    text = stateLabel,
+                    maxLines = 1,
+                    style = TextStyle(
+                        color = buttonFg,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                )
+            }
+            return
+        }
 
         Box(
             modifier = GlanceModifier
@@ -132,7 +202,7 @@ class TrudelSleepWidget : GlanceAppWidget() {
                             .background(buttonBg)
                             .cornerRadius(16.dp)
                             .clickable(toggleAction)
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -206,8 +276,27 @@ class TrudelSleepWidget : GlanceAppWidget() {
 
     companion object {
         val CHILD_ID_PARAM = ActionParameters.Key<Long>("child_id")
-        private val COMPACT_SIZE = DpSize(110.dp, 110.dp)
-        private val WIDE_SIZE = DpSize(220.dp, 56.dp)
+        private val LAST_UPDATED_KEY = longPreferencesKey("last_updated_ms")
+        private val TINY_1X1_SIZE = DpSize(50.dp, 50.dp)
+        private val WIDE_SIZE = DpSize(180.dp, 50.dp)
+        private val COMPACT_2X2_SIZE = DpSize(110.dp, 110.dp)
+
+        suspend fun refreshAll(context: Context) {
+            val manager = GlanceAppWidgetManager(context)
+            val glanceIds = manager.getGlanceIds(TrudelSleepWidget::class.java)
+            val now = System.currentTimeMillis()
+            val widget = TrudelSleepWidget()
+            glanceIds.forEach { glanceId ->
+                runCatching {
+                    updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { prefs ->
+                        prefs.toMutablePreferences().apply {
+                            this[LAST_UPDATED_KEY] = now
+                        }
+                    }
+                    widget.update(context, glanceId)
+                }
+            }
+        }
     }
 }
 
