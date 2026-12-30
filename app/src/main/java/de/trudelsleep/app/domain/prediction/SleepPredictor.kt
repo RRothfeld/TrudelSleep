@@ -67,7 +67,12 @@ object SleepPredictor {
             .sortedBy { it.startEpochMs }
 
         val coveredDays = completedRecent
-            .map { Instant.ofEpochMilli(it.startEpochMs).atZone(zoneId).toLocalDate() }
+            .flatMap { session ->
+                listOfNotNull(
+                    Instant.ofEpochMilli(session.startEpochMs).atZone(zoneId).toLocalDate(),
+                    session.endEpochMs?.let { Instant.ofEpochMilli(it).atZone(zoneId).toLocalDate() }
+                )
+            }
             .distinct()
             .size
 
